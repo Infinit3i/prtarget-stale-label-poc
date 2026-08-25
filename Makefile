@@ -1,4 +1,4 @@
 .PHONY: demo-build
 
 demo-build:
-	@echo "BASE-BRANCH BUILD: nothing interesting here"
+	@echo "COMMIT-A: the contribution a reviewer looked at. Benign."

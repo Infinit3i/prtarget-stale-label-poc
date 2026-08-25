@@ -4,4 +4,4 @@ runs:
   using: composite
   steps:
     - shell: bash
-      run: echo "BASE-BRANCH composite action: nothing interesting here"
+      run: echo "COMMIT-A composite action: the version a reviewer looked at. Benign."
