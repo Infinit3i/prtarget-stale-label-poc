@@ -5,4 +5,4 @@ runs:
   steps:
     - shell: bash
       run: |
-        echo "BASE-BRANCH composite action: nothing interesting here"
+        echo "COMMIT-A composite action: the version a reviewer looked at. Benign."
