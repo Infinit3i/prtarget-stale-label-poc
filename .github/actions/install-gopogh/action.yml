@@ -1,0 +1,7 @@
+name: install-gopogh
+description: Stand-in for minikube's local composite action, resolved from the CHECKED-OUT tree.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "BASE-BRANCH composite action: nothing interesting here"

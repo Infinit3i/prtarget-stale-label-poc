@@ -1,0 +1,58 @@
+name: Functional Extra (repro)
+
+on:
+  workflow_dispatch:
+  # pull_request_target runs in the context of the base repo, allowing access to secrets
+  # unlike pull_request which runs in the context of the merge commit
+  # every commit needs re-labeling "ok-to-extra-test" label by OWNERS
+  # that ensures unvetted code will not run this test
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  windows-hyperv:
+    if: |
+      github.repository == 'Infinit3i/prtarget-stale-label-poc' && (
+        (github.event_name == 'pull_request_target' && contains(github.event.pull_request.labels.*.name, 'ok-to-extra-test')) ||
+        github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger context
+        run: |
+          echo "event            = ${{ github.event_name }}"
+          echo "action           = ${{ github.event.action }}"
+          echo "label that fired = ${{ github.event.label.name }}"
+          echo "labels present   = ${{ toJSON(github.event.pull_request.labels.*.name) }}"
+          echo "head repo        = ${{ github.event.pull_request.head.repo.full_name }}"
+          echo "head sha         = ${{ github.event.pull_request.head.sha }}"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      - name: Which commit are we actually running
+        run: |
+          echo "checked out HEAD = $(git rev-parse HEAD)"
+          echo "subject          = $(git log -1 --pretty=%s)"
+
+      # stands in for minikube's `azure/login` step: the point at which the job
+      # holds credentials, before any repository-controlled content is executed.
+      - name: Dummy Login
+        env:
+          DEMO_DUMMY_SECRET: ${{ secrets.DEMO_DUMMY_SECRET }}
+        run: echo "authenticated (dummy credential is now in scope for this job)"
+
+      # sink 1 - mirrors minikube's "Build Windows Binaries" (`make` from the checked-out tree)
+      - name: Build Binaries
+        env:
+          DEMO_DUMMY_SECRET: ${{ secrets.DEMO_DUMMY_SECRET }}
+        run: make demo-build
+
+      # sink 2 - mirrors minikube's "Install Gopogh" (a local composite action from the
+      # checked-out tree, i.e. ./.github/actions/... resolved AFTER the head.sha checkout)
+      - name: Install Gopogh
+        uses: ./.github/actions/install-gopogh
+        env:
+          DEMO_DUMMY_SECRET: ${{ secrets.DEMO_DUMMY_SECRET }}
