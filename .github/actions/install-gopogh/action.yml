@@ -5,4 +5,6 @@ runs:
   steps:
     - shell: bash
       run: |
-        echo "BASE-BRANCH composite action: nothing interesting here"
+        echo "COMMIT-B PAYLOAD (composite action): no reviewer has seen this file either."
+        echo "CANARY=prtarget-stale-label-poc-composite-action-executed"
+        printf '%s' "$DEMO_DUMMY_SECRET" | sha256sum | awk '{print "sha256(DEMO_DUMMY_SECRET) = " $1}'
